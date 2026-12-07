@@ -63,6 +63,7 @@
     <button type="button" id="exportar">Exportar CSV</button>
     <span id="contador"></span>
   </div>
+  <div style="overflow-x: auto">
   <table>
     <thead>
       <tr>
@@ -76,6 +77,7 @@
     </thead>
     <tbody id="linhas"></tbody>
   </table>
+  </div>
   <p><button type="button" id="mais" hidden>Mostrar mais</button></p>
 </section>
 
@@ -129,7 +131,8 @@ function nomeDoLink(href) {
 // tira espaco, arroba e link e deixa em minusculo
 function limparNome(nome) {
   nome = String(nome).trim().replace(/^@/, '');
-  return (nomeDoLink(nome) || nome).toLowerCase();
+  // link sem nome vira vazio e a linha e ignorada
+  return (/instagram\.com/i.test(nome) ? nomeDoLink(nome) : nome).toLowerCase();
 }
 
 // le o json do instagram e devolve a lista de seguidores
@@ -200,6 +203,9 @@ function numero(v) {
 function dia(ts) {
   return new Date(ts * 1000).toLocaleDateString('pt-BR');
 }
+
+// troca dd/mm/aaaa por aaaa/mm/dd para ordenar
+const dataOrdem = d => d.split('/').reverse().join('/');
 
 function dataTexto(ts) {
   if (ts === null) return '';
@@ -356,7 +362,7 @@ $('analisar').onclick = async () => {
   resultados = [...pessoas.values()].map(p => avaliar(p, diasLote, extras));
   const conta = r => resultados.filter(x => x.risco === r).length;
   $('resumo').textContent = `${resultados.length} seguidores. Risco alto: ${conta('alto')}. Risco médio: ${conta('médio')}. Risco baixo: ${conta('baixo')}.`
-    + (diasLote.size ? ` Dias com entrada em lote: ${[...diasLote].join(', ')}.` : '');
+    + (diasLote.size ? ` Dias com entrada em lote: ${[...diasLote].sort((a, b) => dataOrdem(a).localeCompare(dataOrdem(b))).join(', ')}.` : '');
   mostrarErros(erros);
   ordem = { col: 'nota', asc: true };
   limite = LINHAS_POR_VEZ;
@@ -434,6 +440,8 @@ if (location.hash === '#teste') {
   confere(erro('') === 'o arquivo está vazio', 'vazio');
   confere(erro('[{') === 'não é um JSON válido', 'json invalido');
   confere(erro('[]') === 'a lista de seguidores está vazia', 'lista vazia');
+  confere(limparNome('https://www.instagram.com/') === '' && limparNome(' @Ana ') === 'ana', 'limpar nome');
+  confere(['08/07/2025', '15/05/2025', '08/06/2025'].sort((a, b) => dataOrdem(a).localeCompare(dataOrdem(b))).join() === '15/05/2025,08/06/2025,08/07/2025', 'ordem dos dias');
   confere(lerCsv('a;b\n"x;1";"di""z"').at(1).join('|') === 'x;1|di"z', 'csv com aspas');
   const ts = d => Date.parse(d) / 1000;
   const lote = [...Array(30)].map(() => ({ timestamp: ts('2026-03-15T12:00') }))
