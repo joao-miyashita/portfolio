@@ -1,0 +1,351 @@
+:root {
+  --fundo: #eef1f0;
+  --tinta: #17212b;
+  --apagado: #4f5b65;
+  --linha: #cfd6d8;
+  --destaque: #0f6b62;
+}
+
+* { box-sizing: border-box; }
+
+::selection { background: var(--destaque); color: #fff; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 400 1.0625rem/1.6 'Schibsted Grotesk', system-ui, sans-serif;
+}
+
+p, li { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+
+.cabecalho, .intro, .titulo-projetos, .como, .contato, footer {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+  box-sizing: content-box;
+}
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem 1.5rem;
+  padding-top: 1.75rem;
+}
+
+.nome {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+.cargo { margin: 0; color: var(--destaque); font-weight: 500; }
+
+.cabecalho-direita { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.5rem; }
+.link-contato { color: var(--tinta); font-weight: 700; }
+
+.intro {
+  --tinta-projeto: var(--destaque);
+  padding-top: clamp(3rem, 9vw, 6rem);
+  padding-bottom: clamp(3rem, 7vw, 5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "titulo vitrine" "apres vitrine" "lista vitrine" "botao vitrine";
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.intro h1 { grid-area: titulo; }
+.apresentacao { grid-area: apres; }
+.resultados { grid-area: lista; }
+.intro > .abrir { grid-area: botao; justify-self: start; }
+
+/* os tres projetos lado a lado, ja no primeiro olhar */
+.vitrine {
+  grid-area: vitrine;
+  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.5rem, 1.5vw, 1rem);
+  align-items: end;
+}
+
+.vitrine .tela-celular:nth-child(2) { margin-bottom: 2rem; }
+
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.035em;
+  max-width: 20ch;
+  margin: 0 0 1.75rem;
+}
+
+.apresentacao {
+  max-width: 40rem;
+  margin: 0 0 2rem;
+  font-size: 1.15rem;
+  color: var(--apagado);
+}
+
+.resultados {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem 2rem;
+  max-width: 56rem;
+}
+
+.resultados li {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  font-weight: 700;
+}
+
+/* marca de visto desenhada com borda */
+.resultados li::before {
+  content: '';
+  flex: none;
+  width: .45rem;
+  height: .85rem;
+  margin: .25rem .35rem 0 .2rem;
+  border: solid var(--destaque);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
+.titulo-projetos {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-bottom: 1.25rem;
+}
+
+/* linha so na largura do conteudo, o padding lateral fica de fora */
+.titulo-projetos::before {
+  content: '';
+  display: block;
+  height: 2px;
+  margin-bottom: 1.25rem;
+  background: var(--tinta);
+}
+
+/* cada projeto ganha a cor do proprio cliente, como uma vitrine */
+.projeto {
+  --tinta-projeto: var(--tinta);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+  padding: clamp(3rem, 7vw, 5.5rem) max(clamp(1.25rem, 5vw, 4rem), calc((100% - 72rem) / 2));
+  background: var(--fundo-projeto);
+}
+
+.projeto:nth-of-type(even) .texto { order: 2; }
+
+.projeto-avisa { --fundo-projeto: #fdf3c4; --tinta-projeto: #1c1e26; }
+.projeto-confeitaria { --fundo-projeto: #f7e9e6; --tinta-projeto: #8f2a48; }
+.projeto-agenda { --fundo-projeto: #dfe8f4; --tinta-projeto: #1d4f91; }
+
+.texto h3 {
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.05;
+  margin: 0 0 .75rem;
+  color: var(--tinta-projeto);
+}
+
+.para-quem {
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0 0 1rem;
+}
+
+.texto p:not(.para-quem) { margin: 0 0 1rem; color: var(--apagado); }
+
+.texto ul { margin: 0 0 1.75rem; padding-left: 1.1rem; }
+.texto li { margin-bottom: .3rem; }
+.texto li::marker { color: var(--tinta-projeto); }
+
+.botoes { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+.abrir {
+  display: inline-block;
+  background: var(--tinta-projeto);
+  color: #fff;
+  border: 2px solid var(--tinta-projeto);
+  text-decoration: none;
+  font-weight: 700;
+  padding: .7rem 1.3rem;
+  border-radius: 6px;
+}
+
+.abrir:hover { filter: brightness(1.15); }
+.abrir-leve { background: transparent; color: var(--tinta-projeto); }
+.abrir-leve:hover { filter: none; background: rgba(255, 255, 255, .55); }
+
+a:focus-visible {
+  outline: 3px solid var(--tinta-projeto, var(--destaque));
+  outline-offset: 3px;
+}
+
+/* computador ao fundo e celular na frente, mostrando o mesmo projeto nos dois tamanhos */
+.aparelhos {
+  position: relative;
+  padding: 0 0 2.5rem;
+}
+
+.tela-pc, .tela-celular {
+  display: block;
+  overflow: hidden;
+  background: #fff;
+  position: relative;
+}
+
+.tela-pc {
+  aspect-ratio: 1280 / 800;
+  width: 88%;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 33, 43, .12);
+  box-shadow: 0 22px 44px -26px rgba(23, 33, 43, .55);
+}
+
+.tela-celular {
+  aspect-ratio: 390 / 780;
+  border-radius: 18px;
+  border: 5px solid var(--tinta);
+  box-shadow: 0 18px 36px -16px rgba(23, 33, 43, .6);
+}
+
+.aparelhos .tela-celular {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 27%;
+}
+
+.projeto:nth-of-type(even) .tela-pc { margin-left: auto; }
+.projeto:nth-of-type(even) .aparelhos .tela-celular { right: auto; left: 0; }
+
+.aparelhos iframe, .vitrine iframe {
+  border: 0;
+  transform: scale(var(--escala, .3));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.tela-pc iframe { width: 1280px; height: 800px; }
+.tela-celular iframe { width: 390px; height: 780px; }
+
+.como { padding-top: clamp(3.5rem, 8vw, 6rem); padding-bottom: 1rem; }
+
+.como h2, .contato h2 {
+  font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.1;
+  margin: 0 0 1.75rem;
+}
+
+.como ol {
+  list-style: none;
+  counter-reset: passo;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem;
+}
+
+.como li { counter-increment: passo; }
+
+.como li::before {
+  content: counter(passo);
+  display: block;
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--destaque);
+  margin-bottom: .5rem;
+}
+
+.como h3 { font-size: 1.2rem; margin: 0 0 .4rem; }
+.como p { margin: 0; color: var(--apagado); }
+
+.contato { padding-top: clamp(3.5rem, 8vw, 6rem); padding-bottom: 1rem; }
+.contato-caixa {
+  padding: clamp(2rem, 5vw, 3.5rem);
+  border-radius: 12px;
+  background: var(--destaque);
+  color: #fff;
+}
+.contato-caixa ::selection { background: #fff; color: var(--destaque); }
+.contato .contato-dica { margin-top: 1.5rem; font-size: 1rem; opacity: .85; }
+
+.contato .mensagem-pronta {
+  margin: .5rem 0 1rem;
+  padding: .9rem 1.1rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .12);
+  font-size: 1rem;
+}
+
+.copiar {
+  border: 0;
+  border-radius: 6px;
+  padding: .7rem 1.3rem;
+  background: #fff;
+  color: var(--destaque);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copiar:hover { background: #e3f1ef; }
+.copiar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.contato .copiado { margin-top: .6rem; font-size: 1rem; }
+.contato .copiado:empty { display: none; }
+.contato h2 { margin-bottom: .75rem; }
+.contato p { margin: 0; font-size: 1.15rem; max-width: 40rem; }
+
+footer {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+  color: var(--apagado);
+  font-size: .9rem;
+}
+
+footer p { margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--linha); }
+footer p + p { padding-top: .5rem; border-top: 0; }
+
+@media (max-width: 820px) {
+  .projeto { grid-template-columns: minmax(0, 1fr); }
+  .projeto:nth-of-type(even) .texto { order: 0; }
+  /* no celular mostra so a tela de celular, grande o bastante pra ler */
+  .tela-pc { display: none; }
+  .aparelhos { padding: 0; }
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "titulo" "apres" "lista" "botao";
+  }
+  /* no celular cada projeto ja mostra a propria tela mais abaixo */
+  .vitrine { display: none; }
+  .aparelhos .tela-celular, .projeto:nth-of-type(even) .aparelhos .tela-celular {
+    position: relative;
+    left: auto;
+    right: auto;
+    width: min(100%, 17rem);
+    margin: 0 auto;
+  }
+}

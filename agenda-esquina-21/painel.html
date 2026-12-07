@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do dono | Barbearia Esquina 21</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="painel">
+  <div class="demo">
+    <span>Projeto demonstrativo. Na versão real, este painel fica protegido por senha e só o dono acessa.</span>
+    <a href="../index.html#agenda">Voltar ao portfólio</a>
+  </div>
+
+  <header class="topo">
+    <div class="placa placa-pequena">
+      <span class="placa-tipo">Barbearia</span>
+      <span class="placa-nome">Esquina 21</span>
+    </div>
+    <div class="topo-info">
+      <p>Painel do dono</p>
+      <p>Agenda e faturamento a partir dos horários marcados</p>
+    </div>
+    <a class="link-painel" href="index.html">Ver tela do cliente</a>
+  </header>
+
+  <main class="painel-corpo">
+    <div class="navegar">
+      <h1 id="titulo-dia"></h1>
+      <button id="anterior" class="seta" aria-label="Dia anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button id="proximo" class="seta" aria-label="Próximo dia">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="hoje" class="botao-hoje" hidden>Hoje</button>
+      <label class="escolher-data">
+        <span class="sr">Escolher data</span>
+        <input id="data" type="date">
+      </label>
+    </div>
+    <p id="aviso-dia" class="aviso-dia" hidden></p>
+
+    <section class="numeros" aria-label="Resumo do dia">
+      <div>
+        <p class="rotulo">Total do dia</p>
+        <p id="n-dia" class="valor"></p>
+      </div>
+      <div>
+        <p class="rotulo">Já recebido</p>
+        <p id="n-recebido" class="valor"></p>
+      </div>
+      <div>
+        <p class="rotulo">Total da semana</p>
+        <p id="n-semana" class="valor"></p>
+      </div>
+    </section>
+
+    <div class="painel-grade">
+      <section class="cartao">
+        <h2 id="titulo-agenda">Agenda do dia</h2>
+
+        <details id="encaixe" class="encaixe">
+          <summary>Encaixar um cliente</summary>
+          <form id="form-encaixe" novalidate>
+            <div>
+              <label for="e-servico">Serviço</label>
+              <select id="e-servico" name="servico"></select>
+            </div>
+            <div>
+              <label for="e-hora">Horário</label>
+              <select id="e-hora" name="hora"></select>
+            </div>
+            <div class="encaixe-nome">
+              <label for="e-nome">Nome do cliente</label>
+              <input id="e-nome" name="nome" maxlength="60" autocomplete="off">
+            </div>
+            <button class="botao botao-pequeno" type="submit">Adicionar à agenda</button>
+            <p id="e-erro" class="erro-encaixe" role="alert"></p>
+          </form>
+        </details>
+
+        <ol id="agenda" class="agenda"></ol>
+      </section>
+
+      <section class="cartao">
+        <h2>Semana</h2>
+        <div id="semana" class="barras"></div>
+        <h2 class="sub">Por serviço no dia</h2>
+        <ul id="por-servico" class="por-servico"></ul>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span></span>
+    <button type="button">Desfazer</button>
+  </div>
+
+  <script src="dados.js"></script>
+  <script>
+    const STATUS = { agendado: 'Agendado', atendido: 'Atendido', faltou: 'Faltou' };
+    let agendamentos = carregar();
+    const aviso = document.querySelector('#aviso-dia');
+    const params = new URLSearchParams(location.search);
+    const pedido = params.get('dia');
+    // horario recem agendado pela tela do cliente
+    const destaque = params.get('id');
+    let dia = /^\d{4}-\d{2}-\d{2}$/.test(pedido || '') ? pedido : iso(new Date());
+
+    // hoje fechado: abre no proximo dia de atendimento; a previa do portfolio mostra o ultimo dia que abriu
+    if (!pedido && !expediente(dia)) {
+      const vitrine = params.has('vitrine');
+      aviso.textContent = vitrine
+        ? 'Hoje a barbearia está fechada. Mostrando o último dia de atendimento.'
+        : 'Hoje a barbearia está fechada. Mostrando o próximo dia de atendimento.';
+      aviso.hidden = false;
+      if (vitrine) {
+        let i = -1;
+        while (!expediente(iso(diasDepois(i)))) i--;
+        dia = iso(diasDepois(i));
+      } else {
+        dia = proximosDias(1)[0];
+      }
+    }
+
+    const statusDe = a => a.status || 'agendado';
+    const doDia = d => agendamentos.filter(a => a.data === d).sort((a, b) => minutos(a.hora) - minutos(b.hora));
+    // falta nao entra no previsto; recebido e so o que foi atendido
+    const previsto = d => doDia(d).filter(a => statusDe(a) !== 'faltou').reduce((s, a) => s + servico(a.servico).preco, 0);
+    const recebido = d => doDia(d).filter(a => statusDe(a) === 'atendido').reduce((s, a) => s + servico(a.servico).preco, 0);
+    const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+    // terca a sabado da semana do dia escolhido
+    function semanaDe(d) {
+      const base = new Date(`${d}T12:00`);
+      const segunda = diasDepois(-((base.getDay() + 6) % 7), base);
+      return [1, 2, 3, 4, 5].map(i => iso(diasDepois(i, segunda)));
+    }
+
+    function renderEncaixe() {
+      const form = document.querySelector('#form-encaixe');
+      const s = servico(form.servico.value);
+      // horario de encaixe pode ser no passado, o dono pode estar anotando quem ja veio
+      const livres = horariosDoDia(dia, agendamentos, s.duracao, new Date(0)).filter(h => h.estado === 'livre');
+      form.hora.innerHTML = livres.length
+        ? livres.map(h => `<option>${h.hora}</option>`).join('')
+        : '<option value="">Sem horário livre</option>';
+      document.querySelector('#encaixe').hidden = !expediente(dia);
+    }
+
+    let timerTrava;
+    function render() {
+      document.querySelector('#data').value = dia;
+      document.querySelector('#hoje').hidden = dia === iso(new Date());
+      document.querySelector('#titulo-dia').textContent = new Date(`${dia}T12:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+      const lista = doDia(dia);
+      const semana = semanaDe(dia);
+      document.querySelector('#n-dia').textContent = real(previsto(dia));
+      document.querySelector('#n-recebido').textContent = real(recebido(dia));
+      document.querySelector('#n-semana').textContent = real(semana.reduce((s, d) => s + previsto(d), 0));
+      document.querySelector('#titulo-agenda').textContent = lista.length ? `Agenda do dia (${lista.length})` : 'Agenda do dia';
+
+      const agenda = document.querySelector('#agenda');
+      if (!expediente(dia)) {
+        agenda.innerHTML = '<li class="vazio">A barbearia não abre neste dia.</li>';
+      } else if (!lista.length) {
+        agenda.innerHTML = '<li class="vazio">Nenhum horário marcado. Os agendamentos dos clientes aparecem aqui, e você pode encaixar alguém acima.</li>';
+      } else {
+        agenda.innerHTML = lista.map(a => {
+          const s = servico(a.servico);
+          const st = statusDe(a);
+          // atendido e falta so depois que o horario chega
+          const travado = st === 'agendado' && new Date(`${a.data}T${a.hora}`) > new Date();
+          return `
+            <li class="atendimento status-${st}${a.id === destaque ? ' recente' : ''}">
+              <span class="horas">${a.hora}<small>até ${hhmm(minutos(a.hora) + s.duracao)}</small></span>
+              <span class="cliente">${esc(a.nome)}${a.id === destaque ? '<span class="tag-novo">Novo</span>' : ''}${a.telefone ? `<small>${esc(a.telefone)}</small>` : ''}</span>
+              <span class="servico-nome">${s.nome}</span>
+              <span class="preco">${real(s.preco)}</span>
+              <span class="acoes-atendimento">
+                ${travado ? `<span class="libera">Libera às ${a.hora}</span>` : `
+                <button class="marcar" data-id="${a.id}" data-status="atendido" aria-pressed="${st === 'atendido'}">Atendido</button>
+                <button class="marcar" data-id="${a.id}" data-status="faltou" aria-pressed="${st === 'faltou'}">Faltou</button>`}
+                <button class="cancelar" data-id="${a.id}" aria-label="Cancelar o horário de ${esc(a.nome)} às ${a.hora}">Cancelar</button>
+              </span>
+            </li>`;
+        }).join('');
+      }
+
+      const totais = semana.map(previsto);
+      const maior = Math.max(...totais, 1);
+      document.querySelector('#semana').innerHTML = semana.map((d, i) => {
+        const dt = new Date(`${d}T12:00`);
+        return `
+          <button class="barra${d === dia ? ' atual' : ''}" data-dia="${d}" aria-label="${dt.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric' })}: ${real(totais[i])} no total">
+            <span class="barra-valor">${totais[i] ? `R$ ${Math.round(totais[i])}` : ''}</span>
+            <span class="barra-coluna" style="height: ${(totais[i] / maior) * 100}%"></span>
+            <span class="barra-dia">${dt.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')} ${dt.getDate()}</span>
+          </button>`;
+      }).join('');
+
+      // so os servicos que tem atendimento valendo no dia
+      const valendo = lista.filter(a => statusDe(a) !== 'faltou');
+      const linhas = SERVICOS.map(s => ({ s, qtd: valendo.filter(a => a.servico === s.id).length })).filter(x => x.qtd);
+      document.querySelector('#por-servico').innerHTML = linhas.length
+        ? linhas.map(({ s, qtd }) => `<li><span>${s.nome}</span><span>${qtd} x ${real(s.preco)}</span><strong>${real(qtd * s.preco)}</strong></li>`).join('')
+        : '<li class="vazio">Nenhum atendimento neste dia.</li>';
+
+      renderEncaixe();
+
+      // redesenha quando chegar o proximo horario travado, pra liberar atendido e falta
+      clearTimeout(timerTrava);
+      const espera = Math.min(...lista.filter(a => statusDe(a) === 'agendado').map(a => new Date(`${a.data}T${a.hora}`) - Date.now()).filter(ms => ms > 0));
+      if (espera < 864e5) timerTrava = setTimeout(render, espera);
+    }
+
+    function irPara(d) {
+      dia = d;
+      aviso.hidden = true;
+      render();
+    }
+
+    let timerToast;
+    function mostrarToast(texto, desfazer) {
+      const toast = document.querySelector('#toast');
+      const botao = toast.querySelector('button');
+      toast.querySelector('span').textContent = texto;
+      botao.hidden = !desfazer;
+      botao.onclick = () => { desfazer(); toast.hidden = true; };
+      toast.hidden = false;
+      clearTimeout(timerToast);
+      timerToast = setTimeout(() => { toast.hidden = true; }, 7000);
+      if (desfazer) botao.focus({ preventScroll: true });
+    }
+
+    function salvarERender() {
+      salvar(agendamentos);
+      render();
+    }
+
+    document.querySelector('#anterior').addEventListener('click', () => irPara(iso(diasDepois(-1, new Date(`${dia}T12:00`)))));
+    document.querySelector('#proximo').addEventListener('click', () => irPara(iso(diasDepois(1, new Date(`${dia}T12:00`)))));
+    document.querySelector('#hoje').addEventListener('click', () => irPara(iso(new Date())));
+    document.querySelector('#data').addEventListener('change', e => { if (e.target.value) irPara(e.target.value); });
+    document.querySelector('#semana').addEventListener('click', e => {
+      const barra = e.target.closest('.barra');
+      if (barra) irPara(barra.dataset.dia);
+    });
+
+    let ultimoCancelamento = 0;
+    document.querySelector('#agenda').addEventListener('click', e => {
+      const botao = e.target.closest('button');
+      if (!botao) return;
+      const a = agendamentos.find(x => x.id === botao.dataset.id);
+      if (botao.classList.contains('marcar')) {
+        // clicar de novo no mesmo status volta pra agendado
+        a.status = statusDe(a) === botao.dataset.status ? 'agendado' : botao.dataset.status;
+        salvarERender();
+        document.querySelector(`.marcar[data-id="${a.id}"][data-status="${botao.dataset.status}"]`).focus();
+      }
+      if (botao.classList.contains('cancelar')) {
+        // clique duplo nao cancela a linha que subiu pro lugar
+        if (Date.now() - ultimoCancelamento < 800) return;
+        ultimoCancelamento = Date.now();
+        const i = agendamentos.indexOf(a);
+        agendamentos.splice(i, 1);
+        salvarERender();
+        mostrarToast(`Horário de ${a.nome} às ${a.hora} cancelado.`, () => {
+          agendamentos.splice(i, 0, a);
+          salvarERender();
+        });
+      }
+    });
+
+    const formEncaixe = document.querySelector('#form-encaixe');
+    formEncaixe.servico.innerHTML = SERVICOS.map(s => `<option value="${s.id}">${s.nome} (${s.duracao} min)</option>`).join('');
+    formEncaixe.servico.addEventListener('change', renderEncaixe);
+    formEncaixe.addEventListener('submit', e => {
+      e.preventDefault();
+      const erro = document.querySelector('#e-erro');
+      const nome = formEncaixe.nome.value.trim();
+      if (!formEncaixe.hora.value) { erro.textContent = 'Não há horário livre para esse serviço neste dia.'; return; }
+      if (!nome) { erro.textContent = 'Informe o nome do cliente.'; formEncaixe.nome.focus(); return; }
+      erro.textContent = '';
+      const novo = { id: String(Date.now()), data: dia, hora: formEncaixe.hora.value, servico: formEncaixe.servico.value, nome, telefone: '', status: 'agendado' };
+      agendamentos.push(novo);
+      formEncaixe.nome.value = '';
+      salvarERender();
+      mostrarToast(`${nome} encaixado às ${novo.hora}.`);
+    });
+
+    // agendamento feito em outra aba aparece aqui na hora
+    window.addEventListener('storage', e => {
+      if (e.key === CHAVE) { agendamentos = carregar(); render(); }
+    });
+
+    render();
+    document.querySelector('.recente')?.scrollIntoView({ block: 'center' });
+  </script>
+</body>
+</html>

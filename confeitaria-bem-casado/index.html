@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confeitaria Bem Casado</title>
+  <meta name="description" content="Bem-casados, bolos e doces feitos sob encomenda.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Mulish:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo">
+    <span>Projeto demonstrativo. A Confeitaria Bem Casado é fictícia.</span>
+    <a href="../index.html#confeitaria">Voltar ao portfólio</a>
+  </div>
+
+  <header class="cabecalho">
+    <a class="marca" href="#">Bem Casado</a>
+    <nav>
+      <a href="#cardapio">Cardápio</a>
+      <a href="#encomenda">Encomendas</a>
+      <a href="#horarios">Horários</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-texto">
+      <h1>Doces feitos à mão para festas, presentes e o café da tarde</h1>
+      <p>Bem-casados, bolos e tortas preparados no dia. Encomende pelo site e retire na loja.</p>
+      <div class="hero-botoes">
+        <a class="botao" href="#encomenda">Fazer encomenda</a>
+        <a class="botao botao-contorno" href="#cardapio">Ver cardápio</a>
+      </div>
+    </div>
+    <div class="hero-foto">
+      <img src="img/bem-casado-grande.jpg" alt="Três bem-casados recheados com doce de leite" width="1400" height="1000">
+      <p id="status" class="fita"></p>
+    </div>
+  </section>
+
+  <main>
+    <section id="cardapio" class="secao">
+      <h2>Cardápio</h2>
+      <p class="secao-sub">Preços de balcão. Toda encomenda precisa de pelo menos 2 dias de antecedência.</p>
+      <ul id="produtos" class="produtos"></ul>
+    </section>
+
+    <section id="encomenda" class="secao encomenda">
+      <div class="encomenda-intro">
+        <h2>Encomenda</h2>
+        <p class="secao-sub">Preencha os dados e a mensagem fica pronta para enviar pelo WhatsApp.</p>
+      </div>
+
+      <form id="form" class="encomenda-form" novalidate>
+        <label for="f-produto">Produto</label>
+        <select id="f-produto" name="produto" required></select>
+
+        <div class="linha">
+          <div>
+            <label for="f-qtd">Quantidade</label>
+            <input id="f-qtd" name="quantidade" type="number" min="1" max="500" value="1" required aria-describedby="erro-quantidade">
+            <p id="erro-quantidade" class="erro-campo"></p>
+          </div>
+          <div>
+            <label for="f-data">Data de retirada</label>
+            <input id="f-data" name="data" type="date" required aria-describedby="dica-data erro-data">
+            <p id="dica-data" class="dica-campo"></p>
+            <p id="erro-data" class="erro-campo"></p>
+          </div>
+        </div>
+
+        <label for="f-nome">Seu nome</label>
+        <input id="f-nome" name="nome" required maxlength="60" autocomplete="name" aria-describedby="erro-nome">
+        <p id="erro-nome" class="erro-campo"></p>
+
+        <label for="f-obs">Observações <span class="opcional">(opcional)</span></label>
+        <textarea id="f-obs" name="obs" rows="3" maxlength="300" placeholder="Ex.: sem coco, escrever Feliz aniversário, Lu"></textarea>
+      </form>
+
+      <div class="previa-mensagem">
+        <p class="previa-titulo">Sua mensagem</p>
+        <div id="mensagem" class="balao"></div>
+      </div>
+
+      <button form="form" class="botao botao-whats" type="submit">Enviar pelo WhatsApp</button>
+    </section>
+
+    <dialog id="janela-envio" class="janela-envio" aria-labelledby="envio-titulo">
+      <h2 id="envio-titulo">Mensagem pronta</h2>
+      <p>Na versão real, este botão abre a conversa com a confeitaria já com a mensagem escrita. Como a loja é fictícia, você pode copiar o texto ou abrir o WhatsApp e escolher um contato.</p>
+      <div id="envio-texto" class="balao"></div>
+      <p id="copiado" class="copiado" role="status"></p>
+      <div class="envio-acoes">
+        <button type="button" id="fechar-envio" class="botao botao-contorno">Fechar</button>
+        <button type="button" id="copiar" class="botao botao-contorno">Copiar mensagem</button>
+        <a id="abrir-whats" class="botao botao-whats" href="#" target="_blank" rel="noopener">Abrir o WhatsApp</a>
+      </div>
+    </dialog>
+
+    <section id="horarios" class="secao horarios">
+      <div>
+        <h2>Horários</h2>
+        <table>
+          <tbody id="tabela-horarios"></tbody>
+        </table>
+      </div>
+      <div>
+        <h2>Onde fica</h2>
+        <p>Rua das Acácias, 214<br>Vila Mariana, São Paulo</p>
+        <p>Retirada de encomendas no balcão, dentro do horário de funcionamento.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Confeitaria Bem Casado é uma empresa fictícia criada para demonstração. Fotos: Unsplash.</p>
+    <a href="../index.html#confeitaria">Voltar ao portfólio</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

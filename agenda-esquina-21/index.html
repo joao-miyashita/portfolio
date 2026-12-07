@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barbearia Esquina 21 | Agende seu horário</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo">
+    <span>Projeto demonstrativo. A Barbearia Esquina 21 é fictícia. <a href="painel.html">Veja também o painel do dono</a></span>
+    <a href="../index.html#agenda">Voltar ao portfólio</a>
+  </div>
+
+  <header class="topo">
+    <div class="placa">
+      <span class="placa-tipo">Barbearia</span>
+      <span class="placa-nome">Esquina 21</span>
+    </div>
+    <div class="topo-info">
+      <p>Rua Treze de Maio, 21. Bela Vista</p>
+      <p>Terça a sexta das 9h às 19h, sábado das 8h às 17h</p>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <form id="agendar" class="passos" novalidate>
+      <h1>Agende seu horário</h1>
+
+      <fieldset class="passo">
+        <legend><span class="num">1</span> Escolha o serviço</legend>
+        <div id="servicos" class="servicos"></div>
+      </fieldset>
+
+      <fieldset class="passo">
+        <legend><span class="num">2</span> Escolha o dia</legend>
+        <div id="dias" class="dias"></div>
+      </fieldset>
+
+      <fieldset class="passo">
+        <legend><span class="num">3</span> Escolha o horário</legend>
+        <div id="horarios" class="horarios"></div>
+        <p id="aviso-hora" class="aviso-hora" role="status"></p>
+        <div class="legenda">
+          <span><span class="amostra amostra-ocupado"></span> Ocupado</span>
+          <span><span class="amostra amostra-indisponivel"></span> Não dá tempo para o serviço ou já passou</span>
+        </div>
+      </fieldset>
+
+      <fieldset class="passo">
+        <legend><span class="num">4</span> Seus dados</legend>
+        <div class="dados">
+          <div>
+            <label for="f-nome">Nome</label>
+            <input id="f-nome" name="nome" required maxlength="60" autocomplete="name" aria-describedby="erro-nome">
+            <p id="erro-nome" class="erro-campo"></p>
+          </div>
+          <div>
+            <label for="f-tel">WhatsApp</label>
+            <input id="f-tel" name="telefone" type="tel" inputmode="numeric" required maxlength="15" autocomplete="tel" placeholder="(11) 91234-5678" aria-describedby="erro-telefone">
+            <p id="erro-telefone" class="erro-campo"></p>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+
+    <aside class="resumo" aria-labelledby="resumo-titulo">
+      <h2 id="resumo-titulo">Seu agendamento</h2>
+      <dl>
+        <dt>Serviço</dt><dd id="r-servico"></dd>
+        <dt>Dia</dt><dd id="r-dia"></dd>
+        <dt>Horário</dt><dd id="r-hora"></dd>
+        <dt>Valor</dt><dd id="r-valor"></dd>
+      </dl>
+      <p id="erro" class="erro" role="alert"></p>
+      <button form="agendar" type="submit" class="botao">Confirmar agendamento</button>
+    </aside>
+
+    <section id="confirmado" class="confirmado" hidden tabindex="-1">
+      <h1>Agendamento confirmado</h1>
+      <p class="bilhete"><span id="c-dia"></span><strong id="c-hora"></strong></p>
+      <p id="c-texto"></p>
+      <p id="c-regra">Se precisar desmarcar, avise a barbearia com pelo menos 2 horas de antecedência.</p>
+      <p class="demo-dica">Este horário já entrou na agenda do dono. <a id="ver-painel" href="painel.html">Ver no painel do dono</a></p>
+      <p class="sr" id="anuncio-desmarcado" role="status"></p>
+      <div class="confirmado-acoes">
+        <button id="outro" class="botao">Fazer outro agendamento</button>
+        <button id="desmarcar" class="botao-texto perigo" type="button">Desmarcar horário</button>
+        <button id="refazer" class="botao-texto" type="button" hidden>Desfazer</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="dados.js"></script>
+  <script>
+    const CHAVE_CLIENTE = 'esquina21:cliente';
+    let agendamentos = carregar();
+    const form = document.querySelector('#agendar');
+    const escolha = { servico: null, data: null, hora: null };
+
+    function dataLonga(data) {
+      return new Date(`${data}T12:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    const maiuscula = t => t[0].toUpperCase() + t.slice(1);
+
+    function renderServicos() {
+      document.querySelector('#servicos').innerHTML = SERVICOS.map(s => `
+        <label class="opcao-servico">
+          <input type="radio" name="servico" value="${s.id}">
+          <span class="nome">${s.nome}</span>
+          <span class="detalhe">${s.duracao} min</span>
+          <span class="preco">${real(s.preco)}</span>
+        </label>`).join('');
+    }
+
+    function renderDias() {
+      const duracao = escolha.servico && servico(escolha.servico).duracao;
+      document.querySelector('#dias').innerHTML = proximosDias(10).map(d => {
+        const dt = new Date(`${d}T12:00`);
+        const semana = d === iso(new Date()) ? 'Hoje' : dt.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+        // com o servico escolhido, cada dia mostra quantos horarios ainda cabem
+        let vagas = dt.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+        let lotado = false;
+        if (duracao) {
+          const n = vagasNoDia(d, agendamentos, duracao);
+          lotado = n === 0;
+          vagas = lotado ? 'Lotado' : n === 1 ? '1 vaga' : `${n} vagas`;
+        }
+        return `
+          <label class="opcao-dia${lotado ? ' lotado' : ''}">
+            <input type="radio" name="data" value="${d}" ${d === escolha.data ? 'checked' : ''} ${lotado ? 'disabled' : ''}>
+            <span class="semana">${semana}</span>
+            <span class="dia">${dt.getDate()}</span>
+            <span class="mes">${vagas}</span>
+          </label>`;
+      }).join('');
+    }
+
+    function renderHorarios() {
+      const el = document.querySelector('#horarios');
+      // a legenda so aparece junto com os horarios
+      const legenda = document.querySelector('.legenda');
+      legenda.hidden = true;
+      if (!escolha.servico || !escolha.data) {
+        el.innerHTML = '<p class="dica">Escolha o serviço e o dia para ver os horários livres.</p>';
+        return;
+      }
+      const lista = horariosDoDia(escolha.data, agendamentos, servico(escolha.servico).duracao);
+      if (!lista.some(h => h.estado === 'livre')) {
+        el.innerHTML = '<p class="dica">Não há horários livres nesse dia para esse serviço. Escolha outro dia.</p>';
+        return;
+      }
+      legenda.hidden = false;
+      el.innerHTML = lista.map(h => {
+        const livre = h.estado === 'livre';
+        return `
+          <label class="opcao-hora ${h.estado}">
+            <input type="radio" name="hora" value="${h.hora}" ${livre ? '' : 'disabled'} ${livre && h.hora === escolha.hora ? 'checked' : ''}>
+            <span>${h.hora}</span>
+            ${livre ? '' : `<span class="sr">${h.estado === 'ocupado' ? 'ocupado' : 'indisponível'}</span>`}
+          </label>`;
+      }).join('');
+    }
+
+    function preencher(id, valor, vazio) {
+      const el = document.querySelector(id);
+      el.textContent = valor || vazio;
+      el.classList.toggle('vazio', !valor);
+    }
+
+    function renderResumo() {
+      const s = escolha.servico && servico(escolha.servico);
+      preencher('#r-servico', s && `${s.nome} (${s.duracao} min)`, 'Escolha um serviço');
+      preencher('#r-dia', escolha.data && maiuscula(dataLonga(escolha.data)), 'Escolha um dia');
+      preencher('#r-hora', escolha.hora, 'Escolha um horário');
+      preencher('#r-valor', s && real(s.preco), '—');
+    }
+
+    form.addEventListener('change', e => {
+      const { name, value } = e.target;
+      if (name !== 'servico' && name !== 'data' && name !== 'hora') return;
+      escolha[name] = value;
+      const aviso = document.querySelector('#aviso-hora');
+      aviso.textContent = '';
+      if (name === 'servico') renderDias();
+      if (name !== 'hora') {
+        const anterior = escolha.hora;
+        renderHorarios();
+        // trocar servico ou dia pode deixar o horario escolhido sem caber
+        if (anterior && !form.querySelector(`input[name=hora][value="${anterior}"]:checked`)) {
+          escolha.hora = null;
+          const s = servico(escolha.servico);
+          aviso.textContent = `O horário das ${anterior} não está livre para ${s.nome.toLowerCase()} (${s.duracao} min) nesse dia. Escolha outro horário.`;
+        }
+      }
+      renderResumo();
+      document.querySelector('#erro').textContent = '';
+    });
+
+    form.telefone.addEventListener('input', () => {
+      form.telefone.value = formatarTelefone(form.telefone.value);
+    });
+
+    // nome e telefone mostram o erro embaixo do proprio campo
+    function mostrarErro(campo, msg) {
+      document.querySelector(`#erro-${campo.name}`).textContent = msg;
+      if (msg) campo.setAttribute('aria-invalid', 'true');
+      else campo.removeAttribute('aria-invalid');
+    }
+
+    form.addEventListener('input', e => {
+      if (e.target === form.nome || e.target === form.telefone) mostrarErro(e.target, '');
+    });
+
+    // devolve a mensagem e o campo que precisa de atencao
+    function validar() {
+      if (!escolha.servico) return ['Escolha um serviço.', form.servico[0]];
+      if (!escolha.data) return ['Escolha um dia.', form.querySelector('input[name=data]:not(:disabled)')];
+      if (!escolha.hora) return ['Escolha um horário livre.', form.querySelector('input[name=hora]:not(:disabled)')];
+      if (!form.nome.value.trim()) return ['Informe seu nome.', form.nome];
+      const digitos = form.telefone.value.replace(/\D/g, '').length;
+      if (digitos < 10) return ['Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.', form.telefone];
+      return ['', null];
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const [erro, alvo] = validar();
+      for (const campo of [form.nome, form.telefone]) mostrarErro(campo, campo === alvo ? erro : '');
+      if (erro) {
+        // o resumo repete o erro e o foco vai pro campo
+        document.querySelector('#erro').textContent = erro;
+        alvo?.focus();
+        return;
+      }
+      // confere de novo, o horario pode ter sido pego em outra aba
+      agendamentos = carregar();
+      const ainda = horariosDoDia(escolha.data, agendamentos, servico(escolha.servico).duracao).find(h => h.hora === escolha.hora);
+      if (!ainda || ainda.estado !== 'livre') {
+        escolha.hora = null;
+        renderDias();
+        renderHorarios();
+        renderResumo();
+        document.querySelector('#erro').textContent = 'Esse horário acabou de ser ocupado. Escolha outro.';
+        return;
+      }
+      const cliente = { nome: form.nome.value.trim(), telefone: form.telefone.value.trim() };
+      const id = String(Date.now());
+      marcado = { id, ...escolha, ...cliente, status: 'agendado' };
+      agendamentos.push(marcado);
+      salvar(agendamentos);
+      // guarda nome e telefone pro proximo agendamento
+      localStorage.setItem(CHAVE_CLIENTE, JSON.stringify(cliente));
+
+      const s = servico(escolha.servico);
+      document.querySelector('#c-dia').textContent = maiuscula(dataLonga(escolha.data));
+      document.querySelector('#c-hora').textContent = escolha.hora;
+      document.querySelector('#c-texto').textContent = `${s.nome} para ${cliente.nome}. Valor: ${real(s.preco)}, pago na barbearia.`;
+      // o painel abre no dia e destaca este horario
+      document.querySelector('#ver-painel').href = `painel.html?dia=${escolha.data}&id=${id}`;
+      form.hidden = true;
+      document.querySelector('.resumo').hidden = true;
+      estadoDesmarcado(false);
+      const ok = document.querySelector('#confirmado');
+      ok.hidden = false;
+      ok.focus();
+    });
+
+    // horario recem confirmado, pra poder desmarcar e desfazer
+    let marcado = null;
+
+    function estadoDesmarcado(sim) {
+      document.querySelector('#confirmado').classList.toggle('desmarcado', sim);
+      document.querySelector('#confirmado h1').textContent = sim ? 'Horário desmarcado' : 'Agendamento confirmado';
+      document.querySelector('#anuncio-desmarcado').textContent = sim ? 'Horário desmarcado.' : '';
+      document.querySelector('.demo-dica').hidden = sim;
+      document.querySelector('#c-regra').hidden = sim;
+      document.querySelector('#desmarcar').hidden = sim;
+      document.querySelector('#refazer').hidden = !sim;
+    }
+
+    document.querySelector('#desmarcar').addEventListener('click', () => {
+      agendamentos = carregar().filter(a => a.id !== marcado.id);
+      salvar(agendamentos);
+      estadoDesmarcado(true);
+      document.querySelector('#refazer').focus();
+    });
+
+    // shortcut: desfazer nao confere se outra aba pegou o horario nesses segundos, raro numa demo
+    document.querySelector('#refazer').addEventListener('click', () => {
+      agendamentos = carregar();
+      agendamentos.push(marcado);
+      salvar(agendamentos);
+      estadoDesmarcado(false);
+      document.querySelector('#desmarcar').focus();
+    });
+
+    function preencherCliente() {
+      const salvo = JSON.parse(localStorage.getItem(CHAVE_CLIENTE) || 'null');
+      if (salvo) {
+        form.nome.value = salvo.nome;
+        form.telefone.value = salvo.telefone;
+      }
+    }
+
+    document.querySelector('#outro').addEventListener('click', () => {
+      form.reset();
+      mostrarErro(form.nome, '');
+      mostrarErro(form.telefone, '');
+      Object.assign(escolha, { servico: null, data: null, hora: null });
+      document.querySelector('#confirmado').hidden = true;
+      document.querySelector('#aviso-hora').textContent = '';
+      form.hidden = false;
+      document.querySelector('.resumo').hidden = false;
+      preencherCliente();
+      renderDias();
+      renderHorarios();
+      renderResumo();
+    });
+
+    renderServicos();
+    renderDias();
+    renderHorarios();
+    renderResumo();
+    preencherCliente();
+  </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avisa Aí | Lembretes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo">
+    <span>Projeto demonstrativo. O Avisa Aí é um app fictício.</span>
+    <a href="../index.html#avisa">Voltar ao portfólio</a>
+  </div>
+
+  <div class="app">
+    <header class="topo">
+      <div>
+        <h1>Avisa <span class="marca-ai">Aí</span></h1>
+        <p id="hoje" class="data-hoje"></p>
+      </div>
+      <button id="novo" class="botao-principal">Novo lembrete</button>
+    </header>
+
+    <button id="ativar-avisos" class="ativar-avisos" hidden>Ativar avisos na hora do lembrete</button>
+    <p id="avisos-bloqueados" class="avisos-bloqueados" hidden>Os avisos do navegador estão desligados. Com o Avisa Aí aberto, o lembrete aparece aqui na tela na hora marcada.</p>
+
+    <nav class="filtros" aria-label="Filtrar por categoria">
+      <button data-filtro="todas" aria-pressed="true">Todas</button>
+      <button data-filtro="casa" aria-pressed="false" style="--cor: var(--casa)">Casa</button>
+      <button data-filtro="trabalho" aria-pressed="false" style="--cor: var(--trabalho)">Trabalho</button>
+      <button data-filtro="saude" aria-pressed="false" style="--cor: var(--saude)">Saúde</button>
+      <button data-filtro="contas" aria-pressed="false" style="--cor: var(--contas)">Contas</button>
+      <button data-filtro="pessoal" aria-pressed="false" style="--cor: var(--pessoal)">Pessoal</button>
+    </nav>
+
+    <main id="lista">
+      <section id="atrasados" class="grupo grupo-atrasados">
+        <h2></h2>
+        <ul></ul>
+      </section>
+      <section id="hoje-grupo" class="grupo">
+        <h2>Hoje</h2>
+        <ul></ul>
+      </section>
+      <section id="amanha" class="grupo">
+        <h2>Amanhã</h2>
+        <ul></ul>
+      </section>
+      <section id="proximos" class="grupo">
+        <h2>Próximos</h2>
+        <ul></ul>
+      </section>
+      <details id="feitos" class="grupo grupo-feitos">
+        <summary></summary>
+        <ul></ul>
+      </details>
+      <div id="vazio" class="vazio">
+        <span></span>
+        <button id="ver-todos" type="button" class="botao-leve">Ver todos os lembretes</button>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="janela" aria-labelledby="janela-titulo">
+    <form id="form" novalidate>
+      <h2 id="janela-titulo">Novo lembrete</h2>
+
+      <label for="f-titulo">O que você quer lembrar?</label>
+      <input id="f-titulo" name="titulo" required maxlength="80" autocomplete="off" aria-describedby="erro-titulo contador-titulo">
+      <p id="erro-titulo" class="erro-campo"></p>
+      <p id="contador-titulo" class="contador-campo" hidden></p>
+
+      <div class="linha">
+        <div>
+          <label for="f-data">Data</label>
+          <input id="f-data" name="data" type="date" required aria-describedby="erro-quando">
+        </div>
+        <div>
+          <label for="f-hora">Horário</label>
+          <input id="f-hora" name="hora" type="time" required aria-describedby="erro-quando">
+        </div>
+      </div>
+      <p id="erro-quando" class="erro-campo"></p>
+      <p id="aviso-passado" class="aviso-passado" hidden>Esse horário já passou. O lembrete vai aparecer como atrasado.</p>
+
+      <label for="f-repetir">Repetir</label>
+      <select id="f-repetir" name="repetir">
+        <option value="nao">Não repetir</option>
+        <option value="dia">Todo dia</option>
+        <option value="semana">Toda semana</option>
+        <option value="mes">Todo mês</option>
+      </select>
+
+      <fieldset>
+        <legend>Categoria</legend>
+        <div class="cores">
+          <label style="--cor: var(--casa)"><input type="radio" name="categoria" value="casa" required> Casa</label>
+          <label style="--cor: var(--trabalho)"><input type="radio" name="categoria" value="trabalho"> Trabalho</label>
+          <label style="--cor: var(--saude)"><input type="radio" name="categoria" value="saude"> Saúde</label>
+          <label style="--cor: var(--contas)"><input type="radio" name="categoria" value="contas"> Contas</label>
+          <label style="--cor: var(--pessoal)"><input type="radio" name="categoria" value="pessoal"> Pessoal</label>
+        </div>
+      </fieldset>
+
+      <div class="acoes">
+        <button type="button" id="cancelar" class="botao-leve">Cancelar</button>
+        <button type="submit" id="salvar" class="botao-principal">Criar lembrete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" hidden>
+    <span></span>
+    <button type="button">Desfazer</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
