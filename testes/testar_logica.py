@@ -71,11 +71,6 @@ TESTES = {
         ultimaChecagem = new Date();
         checar();
         ok.push(['checagem mantem o foco', document.activeElement === editar]);
-        // lembrete salvo em outra aba entra nesta, senao seria apagado no proximo salvar
-        const deOutraAba = { id: 'outra-aba', titulo: 'Da outra aba', data: iso(diasDepois(1)), hora: '10:00', repetir: 'nao', categoria: 'casa', feito: false };
-        localStorage.setItem(CHAVE, JSON.stringify([...lembretes, deOutraAba]));
-        window.dispatchEvent(new StorageEvent('storage', { key: CHAVE }));
-        ok.push(['outra aba aparece', lembretes.some(x => x.id === 'outra-aba') && document.querySelector('[data-id="outra-aba"]') !== null]);
         // editar so o titulo de um mensal do dia 31 que caiu em fevereiro nao muda o dia da repeticao
         lembretes.push({ id: 'aluguel', titulo: 'Aluguel', data: '2027-02-28', hora: '09:00', repetir: 'mes', categoria: 'contas', feito: false, diaMes: 31 });
         abrirForm('aluguel');
@@ -93,6 +88,8 @@ TESTES = {
         form.titulo.dispatchEvent(new Event('input'));
         ok.push(['contador some longe do limite', contador.hidden]);
         janela.close();
+        // demonstracao zera ao fechar a aba: nada vai pro localStorage
+        ok.push(['nada fica para sempre', localStorage.getItem(CHAVE) === null && sessionStorage.getItem(CHAVE) !== null]);
         ok;
     """,
     'confeitaria-bem-casado/index.html': """
@@ -196,6 +193,8 @@ TESTES = {
         document.querySelector('#refazer').click();
         ok.push(['desmarcar tira e desfazer devolve', marcou && saiu && naAgenda() && document.querySelector('#confirmado h1').textContent === 'Agendamento confirmado']);
         salvar(carregar().filter(a => a.nome !== 'Teste Desmarca'));
+        // agenda e nome do cliente somem ao fechar a aba
+        ok.push(['nada fica para sempre', localStorage.getItem(CHAVE) === null && localStorage.getItem(CHAVE_CLIENTE) === null && sessionStorage.getItem(CHAVE_CLIENTE) !== null]);
         ok;
     """,
     'agenda-esquina-21/painel.html': """
@@ -233,13 +232,13 @@ TESTES = {
         window.setTimeout = original;
         ok.push(['destrava na hora', pedidos.some(([f, ms]) => f === render && ms > 0 && ms <= 120000)]);
         // exemplos velhos sao trocados, o agendamento da pessoa fica
-        const guardado = localStorage.getItem(CHAVE);
-        localStorage.setItem(CHAVE, JSON.stringify([
+        const guardado = sessionStorage.getItem(CHAVE);
+        sessionStorage.setItem(CHAVE, JSON.stringify([
             { id: 'ex0', data: '2020-01-07', hora: '10:00', servico: 'corte', nome: 'Velho', telefone: '', status: 'atendido' },
             { id: '123', data: '2020-01-07', hora: '11:00', servico: 'corte', nome: 'Meu', telefone: '', status: 'agendado' },
         ]));
         const recarregado = carregar();
-        localStorage.setItem(CHAVE, guardado);
+        sessionStorage.setItem(CHAVE, guardado);
         ok.push(['exemplos velhos renovam', recarregado.some(a => a.id.startsWith('ex') && a.data >= iso(new Date())) && recarregado.some(a => a.id === '123') && !recarregado.some(a => a.nome === 'Velho')]);
         ok;
     """,

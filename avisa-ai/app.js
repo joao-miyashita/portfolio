@@ -1,4 +1,6 @@
 const CHAVE = 'avisa-ai:lembretes';
+// a versao antiga guardava no localStorage, que nao expira; apaga o que ficou
+localStorage.removeItem(CHAVE);
 const CATEGORIAS = { casa: 'Casa', trabalho: 'Trabalho', saude: 'Saúde', contas: 'Contas', pessoal: 'Pessoal' };
 const REPETIR = { dia: 'Todo dia', semana: 'Toda semana', mes: 'Todo mês' };
 
@@ -6,13 +8,14 @@ let lembretes = carregar();
 let filtro = 'todas';
 let editando = null;
 
+// sessionStorage: a demonstracao volta aos exemplos quando a aba fecha
 function carregar() {
-  const salvo = localStorage.getItem(CHAVE);
+  const salvo = sessionStorage.getItem(CHAVE);
   return salvo ? JSON.parse(salvo) : exemplos();
 }
 
 function salvar() {
-  localStorage.setItem(CHAVE, JSON.stringify(lembretes));
+  sessionStorage.setItem(CHAVE, JSON.stringify(lembretes));
 }
 
 // data local no formato aaaa-mm-dd
@@ -372,14 +375,6 @@ function checar() {
   ultimaChecagem = agora;
   if (chegou.length || virouDia) render();
 }
-
-// lembrete salvo em outra aba entra aqui, senao esta aba salvaria a lista velha por cima
-window.addEventListener('storage', e => {
-  if (e.key !== CHAVE) return;
-  lembretes = carregar();
-  editando = editando && achar(editando.id);
-  render();
-});
 
 document.querySelector('#hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 render();

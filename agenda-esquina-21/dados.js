@@ -10,6 +10,8 @@ const EXPEDIENTE = [null, null, [9, 19], [9, 19], [9, 19], [9, 19], [8, 17]];
 const ALMOCO = [12 * 60, 13 * 60];
 const PASSO = 30;
 const CHAVE = 'esquina21:agendamentos';
+// a versao antiga guardava no localStorage, que nao expira; apaga o que ficou
+localStorage.removeItem(CHAVE);
 
 const real = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const servico = id => SERVICOS.find(s => s.id === id);
@@ -31,8 +33,9 @@ function expediente(data) {
   return EXPEDIENTE[new Date(`${data}T12:00`).getDay()];
 }
 
+// sessionStorage: a demonstracao volta aos exemplos quando a aba fecha
 function carregar() {
-  const salvo = localStorage.getItem(CHAVE);
+  const salvo = sessionStorage.getItem(CHAVE);
   let lista = salvo ? JSON.parse(salvo) : [];
   // exemplos que ja passaram todos dao lugar a novos; o que a pessoa agendou fica
   // shortcut: exemplo novo pode cair no mesmo horario de um agendamento antigo da pessoa, so acontece pra quem volta dias depois
@@ -44,7 +47,7 @@ function carregar() {
 }
 
 function salvar(lista) {
-  localStorage.setItem(CHAVE, JSON.stringify(lista));
+  sessionStorage.setItem(CHAVE, JSON.stringify(lista));
 }
 
 // diz se um atendimento comecando em inicio cabe no dia sem bater em nada

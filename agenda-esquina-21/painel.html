@@ -294,11 +294,6 @@
       mostrarToast(`${nome} encaixado às ${novo.hora}.`);
     });
 
-    // agendamento feito em outra aba aparece aqui na hora
-    window.addEventListener('storage', e => {
-      if (e.key === CHAVE) { agendamentos = carregar(); render(); }
-    });
-
     render();
     document.querySelector('.recente')?.scrollIntoView({ block: 'center' });
   </script>

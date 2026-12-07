@@ -97,6 +97,7 @@
   <script src="dados.js"></script>
   <script>
     const CHAVE_CLIENTE = 'esquina21:cliente';
+    localStorage.removeItem(CHAVE_CLIENTE);
     let agendamentos = carregar();
     const form = document.querySelector('#agendar');
     const escolha = { servico: null, data: null, hora: null };
@@ -254,7 +255,7 @@
       agendamentos.push(marcado);
       salvar(agendamentos);
       // guarda nome e telefone pro proximo agendamento
-      localStorage.setItem(CHAVE_CLIENTE, JSON.stringify(cliente));
+      sessionStorage.setItem(CHAVE_CLIENTE, JSON.stringify(cliente));
 
       const s = servico(escolha.servico);
       document.querySelector('#c-dia').textContent = maiuscula(dataLonga(escolha.data));
@@ -300,7 +301,7 @@
     });
 
     function preencherCliente() {
-      const salvo = JSON.parse(localStorage.getItem(CHAVE_CLIENTE) || 'null');
+      const salvo = JSON.parse(sessionStorage.getItem(CHAVE_CLIENTE) || 'null');
       if (salvo) {
         form.nome.value = salvo.nome;
         form.telefone.value = salvo.telefone;
