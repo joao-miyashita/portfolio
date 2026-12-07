@@ -155,6 +155,7 @@ h1 {
 .projeto-avisa { --fundo-projeto: #fdf3c4; --tinta-projeto: #1c1e26; }
 .projeto-confeitaria { --fundo-projeto: #f7e9e6; --tinta-projeto: #8f2a48; }
 .projeto-agenda { --fundo-projeto: #dfe8f4; --tinta-projeto: #1d4f91; }
+.projeto-seguidores { --fundo-projeto: #e4efe6; --tinta-projeto: #2b5a3a; }
 
 .texto h3 {
   font-size: clamp(1.8rem, 3.5vw, 2.5rem);
