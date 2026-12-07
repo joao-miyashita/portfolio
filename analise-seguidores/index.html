@@ -8,7 +8,15 @@
   body { font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; color: #222; background: #fff; max-width: 1200px; margin: 0 auto; padding: 16px 24px; }
   h1 { font-size: 20px; margin: 0 0 12px; }
   h2 { font-size: 16px; margin: 24px 0 8px; }
-  .aviso { border: 1px solid #b8962e; background: #fbf6e3; padding: 8px 12px; }
+  .aviso { border: 1px solid #b8962e; background: #fbf6e3; padding: 0 12px; max-width: 70ch; }
+  p { text-wrap: pretty; }
+  .aviso p { margin: 8px 0; }
+  details { margin: 8px 0; }
+  summary { cursor: pointer; }
+  details ol { margin: 4px 0; padding-left: 24px; }
+  details li { margin: 2px 0; }
+  .sem-sinal { color: #555; }
+  .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .erros { border: 1px solid #b03030; background: #fbeaea; padding: 8px 12px; white-space: pre-line; }
   label { display: block; margin: 12px 0 4px; font-weight: 600; }
   .ajuda { color: #555; font-weight: normal; }
@@ -19,37 +27,81 @@
   table { border-collapse: collapse; width: 100%; }
   th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top; }
   th { background: #eee; }
-  th button { background: none; border: 0; padding: 0; font-weight: 600; cursor: pointer; }
-  th[aria-sort=ascending] button::after { content: " ▲"; }
-  th[aria-sort=descending] button::after { content: " ▼"; }
+  th button { background: none; border: 0; padding: 0; font-weight: 600; cursor: pointer; text-align: left; }
+  th[data-col=nota], th[data-col=nota] button { text-align: right; }
+  th[aria-sort=ascending] button::after { content: "\00a0▲"; }
+  th[aria-sort=descending] button::after { content: "\00a0▼"; }
+  th[aria-sort=none] button::after { content: "\00a0↕"; color: #666; font-weight: normal; }
+  #analisar { font-weight: 600; border: 2px solid #222; background: #f4f4f4; padding: 4px 16px; cursor: pointer; }
+  #analisar:hover { background: #e6e6e6; }
+  #analisar:disabled { cursor: wait; color: #555; border-color: #777; }
+  /* tabela estreita rola para o lado; larga deixa o cabecalho fixo no topo */
+  @media (max-width: 800px) {
+    .rolagem { overflow-x: auto; }
+  }
+  @media (min-width: 801px) {
+    th { position: sticky; top: 0; z-index: 1; }
+  }
   td.num { text-align: right; }
+  td:nth-child(4) { min-width: 14em; }
+  td:nth-child(5) { white-space: nowrap; }
+  @media (max-width: 640px) {
+    th, td { padding: 8px; }
+  }
+  @media (pointer: coarse) {
+    button, select, input { min-height: 44px; }
+    input, select, textarea { font-size: 16px; }
+    th button { padding: 12px 0; }
+    summary { padding: 10px 0; }
+  }
   .alto { color: #a00000; font-weight: 600; }
   .médio { color: #805000; }
   #resumo { font-weight: 600; }
 </style>
 </head>
 <body>
+<main>
 
 <h1>Análise de seguidores do Instagram</h1>
 
-<p class="aviso">O arquivo exportado pelo Instagram traz só o nome de usuário, o link do perfil e a data em que a pessoa passou a seguir. Ele não traz país, foto, bio, número de publicações nem número de seguidores. A nota é uma estimativa feita a partir do nome e da data e não prova que uma conta é falsa. A coluna de idioma diferente é aproximada e não indica o país de ninguém. Os arquivos são lidos só neste navegador e nada é enviado pela internet.</p>
+<div class="aviso">
+  <p>O arquivo do Instagram traz só o nome de usuário, o link do perfil e a data em que a pessoa passou a seguir. Não traz país, foto, bio, publicações nem número de seguidores.</p>
+  <p>Por isso a nota é uma estimativa e não prova que uma conta é falsa. A coluna de idioma diferente é aproximada e não indica o país de ninguém.</p>
+</div>
 
 <h2>Dados</h2>
+<p>Os arquivos são lidos só neste navegador. Nada é enviado pela internet.</p>
+
+<details>
+  <summary>Como baixar o arquivo de seguidores do Instagram</summary>
+  <ol class="ajuda">
+    <li>No Instagram, abra Central de Contas, Suas informações e permissões, Baixar suas informações.</li>
+    <li>Escolha Algumas das suas informações e marque só Seguidores e seguindo.</li>
+    <li>Escolha Baixar para o dispositivo, intervalo Desde o início e formato JSON.</li>
+    <li>Quando o Instagram avisar que está pronto, baixe o arquivo .zip e descompacte.</li>
+    <li>Os arquivos ficam na pasta connections/followers_and_following.</li>
+  </ol>
+</details>
+
 <label for="arquivos">Arquivos de seguidores em JSON <span class="ajuda">followers_1.json, followers_2.json e outros. Pode escolher vários de uma vez.</span></label>
 <input type="file" id="arquivos" accept=".json,application/json" multiple>
 
-<label for="colados">Ou cole nomes de usuário, um por linha</label>
+<label for="colados">Ou cole nomes de usuário, um por linha <span class="ajuda">Nomes colados ficam sem data e não entram na conta de dias com muitos seguidores novos.</span></label>
 <textarea id="colados" spellcheck="false"></textarea>
 
-<label for="extras">Dados extras em CSV, opcional <span class="ajuda">Colunas: username, publicacoes, seguidores, seguindo, foto, bio. Separador vírgula ou ponto e vírgula. Na coluna foto use sim ou não.</span></label>
-<input type="file" id="extras" accept=".csv,text/csv">
+<details>
+  <summary>Dados extras em CSV, opcional</summary>
+  <label for="extras">Arquivo CSV <span class="ajuda">Serve para conferir alguns perfis à mão. Monte uma planilha com as colunas username, publicacoes, seguidores, seguindo, foto e bio e salve como CSV. Na coluna foto use sim ou não.</span></label>
+  <input type="file" id="extras" accept=".csv,text/csv">
+</details>
 
 <p><button type="button" id="analisar">Analisar</button></p>
 <div id="erros" class="erros" role="alert" hidden></div>
 
 <section id="resultado" hidden>
-  <h2>Resultado</h2>
+  <h2 id="titulo-resultado" tabindex="-1">Resultado</h2>
   <p id="resumo"></p>
+  <p class="ajuda">A nota vai de 0 a 100. Quanto menor, mais sinais de conta falsa, bot ou inativa. Abaixo de 40 o risco é alto, de 40 a 69 é médio e de 70 para cima é baixo.</p>
   <div class="controles">
     <label>Risco
       <select id="filtro">
@@ -60,11 +112,13 @@
       </select>
     </label>
     <label>Buscar nome <input type="search" id="busca"></label>
+    <button type="button" id="limpar" hidden>Limpar filtros</button>
     <button type="button" id="exportar">Exportar CSV</button>
-    <span id="contador"></span>
+    <span id="contador" aria-live="polite"></span>
   </div>
-  <div style="overflow-x: auto">
+  <div class="rolagem">
   <table>
+    <caption class="oculto">Seguidores analisados</caption>
     <thead>
       <tr>
         <th data-col="usuario"><button type="button">Nome de usuário</button></th>
@@ -72,7 +126,7 @@
         <th data-col="risco"><button type="button">Risco</button></th>
         <th data-col="motivos"><button type="button">Motivos</button></th>
         <th data-col="data"><button type="button">Passou a seguir em</button></th>
-        <th data-col="idioma"><button type="button">Idioma diferente</button></th>
+        <th data-col="idioma"><button type="button">Idioma diferente, aproximado</button></th>
       </tr>
     </thead>
     <tbody id="linhas"></tbody>
@@ -80,6 +134,7 @@
   </div>
   <p><button type="button" id="mais" hidden>Mostrar mais</button></p>
 </section>
+</main>
 
 <script>
 // pontos que cada sinal tira da nota, ajuste aqui
@@ -269,14 +324,14 @@ const CHAVES = {
   usuario: r => r.usuario,
   nota: r => r.nota,
   risco: r => r.nota,
-  motivos: r => r.motivos,
+  motivos: r => (r.motivos ? r.motivos.split('; ').length : 0),
   data: r => r.timestamp ?? -Infinity,
   idioma: r => (r.idioma ? 1 : 0)
 };
 
 function filtrados() {
   const risco = $('filtro').value;
-  const busca = $('busca').value.trim().toLowerCase();
+  const busca = limparNome($('busca').value);
   const chave = CHAVES[ordem.col];
   const dir = ordem.asc ? 1 : -1;
   return resultados
@@ -295,7 +350,11 @@ function linha(r) {
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
   a.textContent = r.usuario;
-  const valores = [a, r.nota, r.risco, r.motivos, dataTexto(r.timestamp), r.idioma ? 'idioma ou região diferente (aproximado)' : ''];
+  // motivo vazio mostra nenhum sinal, para nao parecer dado faltando
+  const semSinal = document.createElement('span');
+  semSinal.className = 'sem-sinal';
+  semSinal.textContent = 'nenhum sinal';
+  const valores = [a, r.nota, r.risco, r.motivos || semSinal, dataTexto(r.timestamp), r.idioma ? 'sim' : ''];
   valores.forEach((v, i) => {
     const td = document.createElement('td');
     td.append(v);
@@ -309,8 +368,17 @@ function linha(r) {
 function desenhar() {
   const lista = filtrados();
   $('linhas').replaceChildren(...lista.slice(0, limite).map(linha));
+  if (lista.length === 0) {
+    const td = document.createElement('td');
+    td.colSpan = 6;
+    td.textContent = 'Nenhum seguidor com esse filtro ou busca.';
+    $('linhas').append(document.createElement('tr'));
+    $('linhas').lastChild.append(td);
+  }
+  $('limpar').hidden = !$('filtro').value && !$('busca').value;
   $('mais').hidden = lista.length <= limite;
   $('contador').textContent = `Mostrando ${Math.min(limite, lista.length)} de ${lista.length}`;
+  $('exportar').textContent = `Exportar CSV, ${lista.length} ${lista.length === 1 ? 'linha' : 'linhas'}`;
   document.querySelectorAll('th').forEach(th => {
     th.setAttribute('aria-sort', th.dataset.col === ordem.col ? (ordem.asc ? 'ascending' : 'descending') : 'none');
   });
@@ -321,7 +389,20 @@ function mostrarErros(erros) {
   $('erros').hidden = erros.length === 0;
 }
 
-$('analisar').onclick = async () => {
+// automatico e quando o ?exemplo chama, ai so rola a pagina sem puxar o foco
+async function analisar(automatico) {
+  const botao = $('analisar');
+  botao.disabled = true;
+  botao.textContent = 'Analisando...';
+  try {
+    await lerEMostrar(automatico);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'Analisar';
+  }
+}
+
+async function lerEMostrar(automatico) {
   const erros = [];
   const pessoas = new Map();
   const juntar = (usuario, timestamp) => {
@@ -362,18 +443,32 @@ $('analisar').onclick = async () => {
   resultados = [...pessoas.values()].map(p => avaliar(p, diasLote, extras));
   const conta = r => resultados.filter(x => x.risco === r).length;
   $('resumo').textContent = `${resultados.length} seguidores. Risco alto: ${conta('alto')}. Risco médio: ${conta('médio')}. Risco baixo: ${conta('baixo')}.`
-    + (diasLote.size ? ` Dias com entrada em lote: ${[...diasLote].sort((a, b) => dataOrdem(a).localeCompare(dataOrdem(b))).join(', ')}.` : '');
+    + (diasLote.size ? ` Dias com entrada em lote, ou seja, com muito mais seguidores novos que o normal: ${[...diasLote].sort((a, b) => dataOrdem(a).localeCompare(dataOrdem(b))).join(', ')}.` : '');
   mostrarErros(erros);
   ordem = { col: 'nota', asc: true };
   limite = LINHAS_POR_VEZ;
+  $('filtro').value = '';
+  $('busca').value = '';
   desenhar();
   $('resultado').hidden = false;
+  // rola so esta pagina, assim a previa no portfolio nao mexe na pagina de fora
+  if (!automatico) $('titulo-resultado').focus({ preventScroll: true });
+  window.scrollTo(0, $('resultado').offsetTop);
+}
+
+$('analisar').onclick = () => analisar(false);
+$('limpar').onclick = () => {
+  $('filtro').value = '';
+  $('busca').value = '';
+  limite = LINHAS_POR_VEZ;
+  desenhar();
 };
 
 document.querySelectorAll('th button').forEach(b => {
   b.onclick = () => {
     const col = b.parentElement.dataset.col;
-    ordem = { col, asc: ordem.col === col ? !ordem.asc : true };
+    // idioma e motivos comecam do maior, para os marcados virem primeiro
+    ordem = { col, asc: ordem.col === col ? !ordem.asc : !['idioma', 'motivos'].includes(col) };
     limite = LINHAS_POR_VEZ;
     desenhar();
   };
@@ -396,7 +491,7 @@ $('exportar').onclick = () => {
   const blob = new Blob(['﻿' + linhas.map(l => l.map(campo).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'analise-seguidores.csv';
+  a.download = `analise-seguidores-${new Date().toLocaleDateString('pt-BR').split('/').reverse().join('-')}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
@@ -415,7 +510,7 @@ if (new URLSearchParams(location.search).has('exemplo')) {
     const extras = new DataTransfer();
     extras.items.add(csv);
     $('extras').files = extras.files;
-    $('analisar').click();
+    analisar(true);
   }).catch(() => mostrarErros(['Não foi possível carregar os dados de exemplo. Eles só carregam quando a página está publicada em um site.']));
 }
 
